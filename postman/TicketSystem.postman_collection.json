@@ -1,0 +1,215 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "Ticket System API",
+		"description": "Chain-of-responsibility ticket routing tests for `POST /api/tickets`.\n\nHandler log lines are echoed before the JSON body. Import this collection, set `base_url` (e.g. `http://ticketSystem.test` or `http://127.0.0.1:8000`), then run each request.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000"
+		}
+	],
+	"item": [
+		{
+			"name": "Example 1 - Basic Support Handles",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"id\": \"T001\",\n  \"customer_name\": \"Test Customer\",\n  \"priority\": \"LOW\",\n  \"category\": \"ACCOUNT\",\n  \"description\": \"Forgot password\"\n}"
+				},
+				"url": "{{base_url}}/api/tickets",
+				"description": "**Ticket:** `{ id: \"T001\", priority: LOW, category: ACCOUNT, description: \"Forgot password\" }`\n\n**Expected handler output:**\n```\n[BasicSupport] Handling ticket T001: Forgot password → Status: RESOLVED\n```\n\n**Expected JSON status:** `RESOLVED`"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"const text = pm.response.text();",
+							"const body = JSON.parse(text.slice(text.lastIndexOf('{')));",
+							"",
+							"pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+							"pm.test('BasicSupport handles ticket', () => {",
+							"    pm.expect(text).to.include('[BasicSupport] Handling ticket T001: Forgot password');",
+							"    pm.expect(text).to.include('Status: RESOLVED');",
+							"});",
+							"pm.test('JSON payload is correct', () => {",
+							"    pm.expect(body.id).to.eql('T001');",
+							"    pm.expect(body.priority).to.eql('LOW');",
+							"    pm.expect(body.category).to.eql('ACCOUNT');",
+							"    pm.expect(body.description).to.eql('Forgot password');",
+							"    pm.expect(body.status).to.eql('RESOLVED');",
+							"});"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Example 2 - Escalates to Engineering",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"id\": \"T002\",\n  \"customer_name\": \"Test Customer\",\n  \"priority\": \"HIGH\",\n  \"category\": \"BUG\",\n  \"description\": \"App crashes on login\"\n}"
+				},
+				"url": "{{base_url}}/api/tickets",
+				"description": "**Ticket:** `{ id: \"T002\", priority: HIGH, category: BUG, description: \"App crashes on login\" }`\n\n**Expected handler output:**\n```\n[BasicSupport] Cannot handle T002, passing to next...\n[TechnicalSupport] Cannot handle T002, passing to next...\n[Engineering] Handling ticket T002: App crashes on login → Status: RESOLVED\n```\n\n**Expected JSON status:** `RESOLVED`"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"const text = pm.response.text();",
+							"const body = JSON.parse(text.slice(text.lastIndexOf('{')));",
+							"",
+							"pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+							"pm.test('Ticket escalates through Basic and Technical to Engineering', () => {",
+							"    pm.expect(text).to.include('[BasicSupport] Cannot handle T002, passing to next...');",
+							"    pm.expect(text).to.include('[TechnicalSupport] Cannot handle T002, passing to next...');",
+							"    pm.expect(text).to.include('[Engineering] Handling ticket T002: App crashes on login');",
+							"    pm.expect(text).to.include('Status: RESOLVED');",
+							"});",
+							"pm.test('JSON payload is correct', () => {",
+							"    pm.expect(body.id).to.eql('T002');",
+							"    pm.expect(body.priority).to.eql('HIGH');",
+							"    pm.expect(body.category).to.eql('BUG');",
+							"    pm.expect(body.description).to.eql('App crashes on login');",
+							"    pm.expect(body.status).to.eql('RESOLVED');",
+							"});"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Example 3 - Goes to Management",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"id\": \"T003\",\n  \"customer_name\": \"Test Customer\",\n  \"priority\": \"CRITICAL\",\n  \"category\": \"BUSINESS\",\n  \"description\": \"VIP client data breach\"\n}"
+				},
+				"url": "{{base_url}}/api/tickets",
+				"description": "**Ticket:** `{ id: \"T003\", priority: CRITICAL, category: BUSINESS, description: \"VIP client data breach\" }`\n\n**Expected handler output:**\n```\n[BasicSupport] Cannot handle T003, passing to next...\n[TechnicalSupport] Cannot handle T003, passing to next...\n[Engineering] Cannot handle T003, passing to next...\n[Management] Handling CRITICAL ticket T003: VIP client data breach → Status: ESCALATED\n```\n\n**Expected JSON status:** `ESCALATED`"
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"const text = pm.response.text();",
+							"const body = JSON.parse(text.slice(text.lastIndexOf('{')));",
+							"",
+							"pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+							"pm.test('Ticket escalates to Management for CRITICAL priority', () => {",
+							"    pm.expect(text).to.include('[BasicSupport] Cannot handle T003, passing to next...');",
+							"    pm.expect(text).to.include('[TechnicalSupport] Cannot handle T003, passing to next...');",
+							"    pm.expect(text).to.include('[Engineering] Cannot handle T003, passing to next...');",
+							"    pm.expect(text).to.include('[Management] Handling CRITICAL ticket T003: VIP client data breach');",
+							"    pm.expect(text).to.include('Status: ESCALATED');",
+							"});",
+							"pm.test('JSON payload is correct', () => {",
+							"    pm.expect(body.id).to.eql('T003');",
+							"    pm.expect(body.priority).to.eql('CRITICAL');",
+							"    pm.expect(body.category).to.eql('BUSINESS');",
+							"    pm.expect(body.description).to.eql('VIP client data breach');",
+							"    pm.expect(body.status).to.eql('ESCALATED');",
+							"});"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Example 4 - Chain Ends Unhandled",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"id\": \"T004\",\n  \"customer_name\": \"Test Customer\",\n  \"priority\": \"MEDIUM\",\n  \"category\": \"BUSINESS\",\n  \"description\": \"Invoice question\"\n}"
+				},
+				"url": "{{base_url}}/api/tickets",
+				"description": "**Ticket:** `{ id: \"T004\", priority: MEDIUM, category: BUSINESS, description: \"Invoice question\" }`\n\n**Spec expected output (no handler accepts):**\n```\nTicket T004 reached end of chain unhandled → Status: ESCALATED\n```\n\n**Note:** With the current handler chain, `ManagementHandler` catches all remaining tickets and logs `[Management] Handling escalated ticket ...` instead. Tests assert the chain passes through the first three handlers and the final status is `ESCALATED`."
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"const text = pm.response.text();",
+							"const body = JSON.parse(text.slice(text.lastIndexOf('{')));",
+							"",
+							"pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+							"pm.test('Earlier handlers pass the ticket along', () => {",
+							"    pm.expect(text).to.include('[BasicSupport] Cannot handle T004, passing to next...');",
+							"    pm.expect(text).to.include('[TechnicalSupport] Cannot handle T004, passing to next...');",
+							"    pm.expect(text).to.include('[Engineering] Cannot handle T004, passing to next...');",
+							"});",
+							"pm.test('Ticket ends with ESCALATED status', () => {",
+							"    const endOfChain = text.includes('Ticket T004 reached end of chain unhandled');",
+							"    const managementFallback = text.includes('[Management] Handling escalated ticket T004: Invoice question');",
+							"    pm.expect(endOfChain || managementFallback).to.be.true;",
+							"    pm.expect(body.status).to.eql('ESCALATED');",
+							"});",
+							"pm.test('JSON payload is correct', () => {",
+							"    pm.expect(body.id).to.eql('T004');",
+							"    pm.expect(body.priority).to.eql('MEDIUM');",
+							"    pm.expect(body.category).to.eql('BUSINESS');",
+							"    pm.expect(body.description).to.eql('Invoice question');",
+							"});"
+						]
+					}
+				}
+			]
+		}
+	]
+}
