@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\Ticket;
 use App\Services\Handlers\BasicSupportHandler;
-use App\Services\Handlers\SupportHandler;
 use App\Services\Handlers\EngineeringHandler;
 use App\Services\Handlers\ManagementHandler;
+use App\Services\Handlers\SupportHandler;
 use App\Services\Handlers\TechnicalSupportHandler;
-use App\Models\Ticket;
 
 class TicketProcessor
 {
@@ -28,9 +28,8 @@ class TicketProcessor
         $this->supportHandler = $basic;
     }
 
-    public function process(
-        Ticket $ticket
-    ): void {
+    public function process(Ticket $ticket): void
+    {
         $this->supportHandler->handle($ticket);
     }
 }

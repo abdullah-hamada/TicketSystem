@@ -27,20 +27,20 @@ class EngineeringHandler extends AbstractSupportHandler
         if ($canHandle) {
             $ticket->status = TicketStatus::RESOLVED;
 
-            echo sprintf(
-                "[Engineering] Handling ticket %s: %s → Status: %s\n",
+            $this->log(sprintf(
+                '[Engineering] Handling ticket %s: %s → Status: %s',
                 $ticket->id,
                 $ticket->description,
                 $ticket->status->value
-            );
+            ));
 
             return;
         }
 
-        echo sprintf(
-            "[Engineering] Cannot handle %s, passing to next...\n",
+        $this->log(sprintf(
+            '[Engineering] Cannot handle %s, passing to next...',
             $ticket->id
-        );
+        ));
 
         $this->passToNext($ticket);
     }

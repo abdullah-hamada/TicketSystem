@@ -28,20 +28,20 @@ class TechnicalSupportHandler extends AbstractSupportHandler
         if ($canHandle) {
             $ticket->status = TicketStatus::RESOLVED;
 
-            echo sprintf(
-                "[TechnicalSupport] Handling ticket %s: %s → Status: %s\n",
+            $this->log(sprintf(
+                '[TechnicalSupport] Handling ticket %s: %s → Status: %s',
                 $ticket->id,
                 $ticket->description,
                 $ticket->status->value
-            );
+            ));
 
             return;
         }
 
-        echo sprintf(
-            "[TechnicalSupport] Cannot handle %s, passing to next...\n",
+        $this->log(sprintf(
+            '[TechnicalSupport] Cannot handle %s, passing to next...',
             $ticket->id
-        );
+        ));
 
         $this->passToNext($ticket);
     }

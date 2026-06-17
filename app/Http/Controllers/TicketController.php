@@ -30,7 +30,7 @@ class TicketController extends Controller
 
         return response()->json([
             'id' => $ticket->id,
-            'customer_name' => $ticket->customerName,
+            'customer_name' => $ticket->customer_name,
             'priority' => $ticket->priority->value,
             'category' => $ticket->category->value,
             'description' => $ticket->description,

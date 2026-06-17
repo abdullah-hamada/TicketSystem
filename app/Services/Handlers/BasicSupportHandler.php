@@ -18,20 +18,20 @@ class BasicSupportHandler extends AbstractSupportHandler
         ) {
             $ticket->status = TicketStatus::RESOLVED;
 
-            echo sprintf(
-                "[BasicSupport] Handling ticket %s: %s → Status: %s\n",
+            $this->log(sprintf(
+                '[BasicSupport] Handling ticket %s: %s → Status: %s',
                 $ticket->id,
                 $ticket->description,
                 $ticket->status->value
-            );
+            ));
 
             return;
         }
 
-        echo sprintf(
-            "[BasicSupport] Cannot handle %s, passing to next...\n",
+        $this->log(sprintf(
+            '[BasicSupport] Cannot handle %s, passing to next...',
             $ticket->id
-        );
+        ));
 
         $this->passToNext($ticket);
     }

@@ -14,23 +14,23 @@ class ManagementHandler extends AbstractSupportHandler
         if ($ticket->priority === TicketPriority::CRITICAL) {
             $ticket->status = TicketStatus::ESCALATED;
 
-            echo sprintf(
-                "[Management] Handling CRITICAL ticket %s: %s → Status: %s\n",
+            $this->log(sprintf(
+                '[Management] Handling CRITICAL ticket %s: %s → Status: %s',
                 $ticket->id,
                 $ticket->description,
                 $ticket->status->value
-            );
+            ));
 
             return;
         }
 
         $ticket->status = TicketStatus::ESCALATED;
 
-        echo sprintf(
-            "[Management] Handling escalated ticket %s: %s → Status: %s\n",
+        $this->log(sprintf(
+            '[Management] Handling escalated ticket %s: %s → Status: %s',
             $ticket->id,
             $ticket->description,
             $ticket->status->value
-        );
+        ));
     }
 }
